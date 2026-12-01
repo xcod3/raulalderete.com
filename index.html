@@ -146,20 +146,21 @@ p { margin: 0; }
 .role .more:focus-visible { outline: 2px solid var(--signal); }
 
 /* talks */
-.talks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.talk { all: unset; box-sizing: border-box; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--surface); transition: transform .15s, border-color .15s; }
+.talks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.talk { all: unset; box-sizing: border-box; display: flex; flex-direction: column; height: 100%; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--surface); transition: transform .15s ease, border-color .15s ease; }
 .talk:hover { transform: translateY(-2px); border-color: var(--accent); }
 .talk:focus-visible { outline: 2px solid var(--signal); }
-.talk .shot { aspect-ratio: 16 / 9; max-width: 100%; background: var(--grid); overflow: hidden; border-bottom: 1px solid var(--line); position: relative; }
-.talk .shot img { width: 100%; height: 100%; object-fit: cover; }
+.talk .shot { display: block; aspect-ratio: 16 / 9; width: 100%; background: var(--grid); overflow: hidden; border-bottom: 1px solid var(--line); position: relative; flex: none; }
+.talk .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .talk .kind { position: absolute; left: 8px; top: 8px; font: 600 10.5px/1 var(--f-mono); padding: 4px 6px; border-radius: 4px; background: var(--term-bg); color: var(--term-fg); letter-spacing: .04em; text-transform: uppercase; }
-.talk .cap { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; }
-.talk b { font-weight: 600; font-size: 14.5px; line-height: 1.3; }
-.talk span.ev { font: 400 12px/1.35 var(--f-mono); color: var(--muted); }
+.talk .cap { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.talk b { font-weight: 600; font-size: 14.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.talk span.ev { font: 400 12px/1.35 var(--f-mono); color: var(--muted); margin-top: auto; }
 .slidenav { display: flex; align-items: center; gap: 10px; }
 .slidenav span { font: 400 12.5px/1 var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .points { margin: 4px 0 12px; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; line-height: 1.5; }
 .galcap { font: 400 12.5px/1.45 var(--f-mono); color: var(--muted); margin: 8px 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+@media (max-width: 1000px) { .talks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .talks { grid-template-columns: 1fr; } }
 
 /* right column lists */
@@ -320,7 +321,7 @@ footer .wrap { padding-block: 18px 80px; font: 400 12px/1.5 var(--f-mono); color
       <div class="summary" aria-labelledby="sumLabel">
         <pre class="codebg" aria-hidden="true"><div class="roll" id="codeRoll"></div></pre>
         <span class="label" id="sumLabel">Summary</span>
-        <p id="summary">I built my first computer inside a shoebox in Holguín, Cuba, at fifteen. Since then I've spent 15+ years building, hardening and fixing the servers, networks and Linux systems underneath everything else: from a CentOS cluster and a full Fortinet migration to a GPU server running a self-hosted LLM. I co-founded CS-Academy and taught Linux and ethical hacking there for five years.</p>
+        <p id="summary">I built my first computer inside a shoebox in Holguín, Cuba, at fifteen. Since then I've spent 10+ years building, hardening and fixing the servers, networks and Linux systems underneath everything else: from a CentOS cluster and a full Fortinet migration to a GPU server running a self-hosted LLM. I co-founded CS-Academy and taught Linux and ethical hacking there from 2019 to 2022.</p>
         <div class="prompt">$ <b>press</b> the terminal button, bottom right, to explore interactively</div>
       </div>
     </div>
@@ -337,10 +338,6 @@ footer .wrap { padding-block: 18px 80px; font: 400 12px/1.5 var(--f-mono); color
         <div class="timeline" id="timeline"></div>
       </article>
 
-      <article class="panel" id="talks">
-        <div class="panel-head"><h2><small>./speak --public</small>Tech Talks &amp; Webinars</h2><span class="label">all in Spanish · tap for details</span></div>
-        <div class="talks" id="talkGrid"></div>
-      </article>
       </div>
 
       <div class="stack">
@@ -375,6 +372,15 @@ footer .wrap { padding-block: 18px 80px; font: 400 12px/1.5 var(--f-mono); color
           <div id="skillList"></div>
         </article>
       </div>
+    </div>
+  </section>
+
+  <section class="gallery talks-sec">
+    <div class="wrap">
+      <article class="panel" id="talks">
+        <div class="panel-head"><h2><small>./speak --public</small>Tech Talks &amp; Webinars</h2><span class="label">all in Spanish · tap for details</span></div>
+        <div class="talks" id="talkGrid"></div>
+      </article>
     </div>
   </section>
 
@@ -443,30 +449,40 @@ footer .wrap { padding-block: 18px 80px; font: 400 12px/1.5 var(--f-mono); color
 const RESUME = {
   photo: "images/raul.jpg",   // e.g. "images/raul.jpg"
   experience: [
-    { title: "Retail Manager", org: "Walmart", dates: "Feb 2024 to present", place: "Milpitas, CA", focus: ["Leadership"],
-      points: ["Lead 4 team leads and 25 associates, with oversight of 300+ associates storewide, at one of the busiest Supercenters in the Bay Area.",
-               "Promoted from associate to team lead within one month; previously Asset Protection Team Lead, responding to and documenting on-site incidents.",
-               "Lead teams in English and Spanish; own the sales floor, associate development and daily operations."] },
-    { title: "Network Engineer", org: "IT1Demand", dates: "Aug 2023 to Jul 2024", place: "Fremont & Union City, CA", focus: ["Networking", "Systems"],
-      points: ["Primary hands-on engineer on a complete network migration to Fortinet: 15 indoor access points, 12 switches, 2 data center racks with servers and 20 indoor and outdoor security cameras.",
-               "Migrated servers, switches and routers; ran structured cabling and upgraded data center equipment.",
-               "On-site support for Delta offices in Fremont and Union City, working hardware, network and system tickets."] },
-    { title: "Co-founder, Infrastructure Lead & Instructor", org: "CS-Academy", dates: "Aug 2019 to Dec 2024", place: "Remote", focus: ["Systems", "Security", "Leadership"],
-      points: ["Designed, built and ran the company's Linux cloud infrastructure (email, Moodle and file servers) for 500+ active clients.",
-               "Led computer security audit processes and wrote all technical documentation, installation procedures and SOPs.",
-               "Taught Linux, system administration and ethical hacking as a Linux Professional Institute Approved Training Partner; produced 150+ hands-on technical videos."] },
-    { title: "Freelance Systems & Security Consultant", org: "Guru.com", dates: "2017 to 2023", place: "Remote", focus: ["Security", "Systems"],
-      points: ["Built, configured, hardened and migrated Linux servers; deployed Apache, Nginx and WordPress.",
-               "Penetration testing of websites and IoT devices; installed firewalls and IDS/IPS.",
-               "Malware detection and analysis, and forensic analysis of compromised systems."] },
-    { title: "Systems & Network Administrator", org: "Net-Solutions", dates: "2013 to 2017", place: "", focus: ["Systems", "Networking"],
-      points: ["Built and administered a CentOS server cluster plus Linux servers and virtualization (VMware, Proxmox, Docker, AWS).",
-               "Installed and configured switches and Wi-Fi; flashed OpenWRT, DD-WRT, AirOS (Ubiquiti) and RouterOS (MikroTik).",
-               "Repaired ASUS motherboards, routers and network hardware at the component level; built and installed Wi-Fi antennas.",
-               "Wrote Bash scripts to monitor critical systems and applications."] },
-    { title: "Systems Administrator", org: "Provincial Directorate of Culture", dates: "2010 to 2012", place: "", focus: ["Systems", "Networking"],
-      points: ["Administered Windows and Linux servers: email, Squid proxy and the thin-client server.",
-               "Ran the internet room for staff and visitors; supported 12 workstations and closed 5 to 10 tickets a day."] }
+    { title: "Retail Manager (Stocking 2 Coach, GM Coach)", org: "Walmart", dates: "Dec 2024 to present", place: "Milpitas, CA", focus: ["Leadership"],
+      points: ["Manage General Merchandise sales floor operations, leading 4 team leads and 25 associates, with oversight of 300+ associates at a high-volume Supercenter.",
+               "Hire, train and develop associates.",
+               "Assign and unassign company mobile devices to associates through the device management system, keeping the device inventory and accountability records accurate.",
+               "As Stocking 2 Coach, owned the receiving process and reported associate and customer incidents per company policy, preserving evidence."] },
+    { title: "Asset Protection Team Lead", org: "Walmart", dates: "Mar 2024 to Dec 2024", place: "Milpitas, CA", focus: ["Security", "Leadership"],
+      points: ["Promoted from associate within one month. On-site first responder for security incidents: collected and preserved evidence, reviewed CCTV, managed cases to closure and worked with local police, authorities and compliance teams.",
+               "Analyzed inventory and shrink data to find loss gaps; trained Team Associates and Asset Protection Investigators."] },
+    { title: "Security and Infrastructure Lab", org: "Home lab", dates: "2017 to present", place: "", focus: ["Security", "Systems", "Networking"],
+      points: ["Started in 2017 as a small VirtualBox lab for OS testing and pentesting, and grew into the environment where I test every new technology and run all my security tests.",
+               "Built a home SOC that simulates a small enterprise: UniFi gateway with IDS/IPS, three VLANs with zone-based firewall policies, and a KVM hypervisor hosting an Active Directory domain (Windows Server 2025, Windows 11) and Metasploitable3 targets.",
+               "Deployed a Wazuh SIEM; wrote and open-sourced a custom decoder and rule set that turns UniFi IDS/IPS, firewall and Wi-Fi logs (CEF over syslog) into alerts.",
+               "Rolled out Sysmon, advanced audit policy, command-line and PowerShell script block logging domain-wide with one Group Policy, collected by Wazuh agents.",
+               "Wrote a Python integration that sends Wazuh alerts to DFIR-IRIS with severity and MITRE ATT&CK IDs; built a Shuffle SOAR workflow for high-severity phone alerts.",
+               "Validated end to end: a simulated malicious request was blocked by the IPS and became a SIEM alert, an IRIS alert and a phone notification within about a minute.",
+               "LLM lab (since Aug 2026, in progress): integrating LLMs into AI agents for pentesting, detection and incident reporting, starting with an agent that turns a SIEM alert and its evidence into a draft report for analyst review."] },
+    { title: "Network Engineer (On-Call)", org: "IT1Demand", dates: "Aug 2023 to Jul 2024", place: "Fremont & Union City, CA", focus: ["Networking", "Systems"],
+      points: ["First point of contact and responder for customer issues, troubleshooting endpoints, services and networks in enterprise environments.",
+               "Managed users, groups and permissions in Active Directory and IT asset inventory across customer sites.",
+               "Migrated and upgraded networks and on-premises data centers; primary hands-on engineer on a full network security migration to Fortinet."] },
+    { title: "Security Team Member (Volunteer)", org: "Parrot Security", dates: "2017 to 2023", place: "", focus: ["Security"],
+      points: ["Audited and tested the OS for security issues; discovered vulnerabilities in the OS and kernel and reported them through HackerOne.",
+               "Wrote OS documentation and supported the community in the official forums.",
+               "Listed as a legacy contributor on the official Parrot Security website."] },
+    { title: "Co-founder, Infrastructure Lead & Instructor", org: "CS-Academy", dates: "Aug 2019 to Dec 2022", place: "Remote", focus: ["Systems", "Security", "Leadership"],
+      points: ["Co-founded a non-profit online academy teaching Linux, system administration and ethical hacking to Spanish-speaking students worldwide; taught LPI certification courses as a Linux Professional Institute Approved Training Partner and hosted 10+ webinars.",
+               "Designed, built, secured and managed the academy's infrastructure (email and file servers, Moodle, website) for 500+ active users; wrote all SOPs, runbooks and documentation.",
+               "Developed 150+ hands-on technical videos; led security audits for organizations and documented findings and remediation."] },
+    { title: "Freelance Systems & Security Consultant", org: "Guru.com and direct clients", dates: "2017 to 2019", place: "Remote", focus: ["Security", "Systems"],
+      points: ["Responded to compromised client systems end to end: malware detection and analysis, and forensic analysis of logs, network traffic and host artifacts to find root cause and scope, followed by cleanup and hardening.",
+               "Performed penetration tests of websites and IoT devices; installed firewalls and IDS/IPS; managed, hardened and migrated Linux servers."] },
+    { title: "Founder & Systems Engineer", org: "Net-Solutions", dates: "2014 to 2017", place: "", focus: ["Systems", "Networking"],
+      points: ["Ran an IT services business: administered Linux servers, a server cluster and virtualization (VMware, Proxmox, Docker); wrote Bash scripts to monitor critical systems.",
+               "Administered networks; configured switches, routers, firewalls and Wi-Fi with OpenWrt, DD-WRT, AirOS (Ubiquiti) and RouterOS (MikroTik)."] }
   ],
   talks: [
     { title: "Building a Home Wi-Fi Router with a Raspberry Pi", event: "FLISoL", year: "2017", place: "Holguín, Cuba", kind: "Conference talk", image: "images/talks/flisol-2017-classroom.jpg" },
@@ -479,9 +495,8 @@ const RESUME = {
     { title: "GNU/Linux Hands-on Lab", event: "LPI Live · Hablando con experTUX", year: "", kind: "Webinar", image: "images/talks/lpi-linux-lab.jpg" }
   ],
   education: [
-    { name: "Information Technology", where: "Sophia Learning · 2025 to 2026 · 13 college credits" },
-    { name: "Computer Science", where: "Universidad de las Ciencias Informáticas (UCI), Havana · 2008 to 2012" },
-    { name: "High School Diploma", where: "EIDE Pedro Díaz Coello, Holguín · 2008" }
+    { name: "BS in Computer Science", where: "University of Computer Science (UCI), Havana · 2009 to 2014" },
+    { name: "Information Technology", where: "Sophia Learning · 2025 to 2026" }
   ],
   training: [
     { name: "Advanced Penetration Testing", cat: "Offensive", issuer: "Cybrary", date: "May 2017", ceu: 15, hours: 15, id: "C-b824eb772-117bb4", image: "images/certs/cybrary-advanced-pentest.jpg" },
@@ -528,9 +543,7 @@ const RESUME = {
     { name: "Linux Course", sub: "YouTube course in Spanish · CS-Academy", lang: "ES", glyph: "▶", blurb: "Linux and system administration course taught in Spanish under CS-Academy's Linux Professional Institute Approved Training Partner program.", image: "images/projects/cs-academy-youtube.jpg", link: "https://www.youtube.com/@CSAcademyORG", linkText: "Watch on YouTube", link2: "https://cs-academy.org", link2Text: "cs-academy.org" },
     { name: "GPU & AI home lab", sub: "Ubuntu · NVIDIA CUDA · Ollama", glyph: "GPU", blurb: "Ubuntu GPU server running a self-hosted LLM with Ollama. NVIDIA drivers and CUDA set up from scratch, GPU health watched with nvidia-smi, and GPU acceleration used for password auditing in security testing.", image: "" },
     { name: "Fortinet network migration", sub: "IT1Demand · Bay Area", glyph: "NET", blurb: "Full migration for a Bay Area client: 12 switches, 15 access points, 2 data center racks and 20 security cameras, installed and cut over hands-on.", image: "images/projects/fortinet-migration.jpg" },
-    { name: "CS-Academy platform", sub: "Moodle · mail · file servers", glyph: "CS", blurb: "Linux cloud stack behind an online academy: Moodle, mail and file servers for 500+ active clients, documented end to end with SOPs.", image: "images/projects/cs-academy-site.jpg", link: "https://cs-academy.org", linkText: "Visit cs-academy.org" },
-    { name: "CentOS server cluster", sub: "Net-Solutions", glyph: "OS", blurb: "Built and ran a CentOS cluster alongside VMware and Proxmox virtualization, with Bash monitoring for critical services.", image: "" },
-    { name: "Wireless builds & custom firmware", sub: "OpenWRT · DD-WRT · RouterOS", glyph: "RF", blurb: "Hand-built Wi-Fi antennas and reflashed routers with OpenWRT, DD-WRT, AirOS and RouterOS to stretch networks further for less.", image: "" }
+    { name: "CS-Academy platform", sub: "Moodle · mail · file servers", glyph: "CS", blurb: "Linux cloud stack behind an online academy: Moodle, mail and file servers for 500+ active clients, documented end to end with SOPs.", image: "images/projects/cs-academy-site.jpg", link: "https://cs-academy.org", linkText: "Visit cs-academy.org" }
   ],
   skills: [
     { area: "Linux & systems", items: ["Ubuntu", "Red Hat", "CentOS", "Rocky", "Fedora", "Debian", "Arch", "Windows Server"] },
@@ -546,7 +559,7 @@ const RESUME = {
     { big: "150+", title: "technical videos produced", text: "Linux, sysadmin and ethical hacking lessons for CS-Academy students." },
     { big: "❄", title: "Arctic Code Vault Contributor", text: "Code I contributed to on GitHub was preserved in the 2020 GitHub Archive Program's vault in Svalbard, Norway, built to last 1,000 years.", link: "https://github.com/xcod3" },
     { big: "89", title: "CPE credits of security training", text: "85 hours of Cybrary coursework in pentesting, forensics, Linux and networking. Certificates are in the gallery above." },
-    { big: "15+", title: "years in systems & networks", text: "From Holguín to the Bay Area, plus nearly 20 years building and repairing hardware." },
+    { big: "10+", title: "years in systems & networks", text: "From Holguín to the Bay Area, plus nearly 20 years building and repairing hardware." },
     { big: "LPI", title: "Approved Training Partner", text: "Taught Linux under the Linux Professional Institute's partner program." },
     { big: "10+", title: "tech talks & webinars", text: "Linux, open source and pentesting talks at FLISoL, FLOSS CR 2020, LPI, Parrot OS and Dojo, across Latin America." }
   ],
@@ -755,7 +768,7 @@ const COMMANDS = {
 <span class="d">Tip: ↑/↓ for history, Tab to autocomplete. Some commands are not listed.
 Section commands close the terminal and jump to that part of the page. Add --stay to keep it open.</span>`),
   whoami: () => line(`<span class="g">raul</span> · Cybersecurity Analyst · Bay Area, CA
-15+ yrs servers, networks &amp; Linux. Pentesting, hardening, forensics.
+10+ yrs servers, networks &amp; Linux. Pentesting, hardening, forensics.
 Co-founded CS-Academy and taught ethical hacking for 5 years.
 groups: sysadmin netadmin blue-team red-team homelab
 <span class="d">Try</span> ${cmdBtn("story")}`),
