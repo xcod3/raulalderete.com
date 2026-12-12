@@ -1,0 +1,69 @@
+# Deploys raulalderete.com to the web server on every push to main.
+#
+# One-time setup
+# 1. On the server, create a deploy user that owns only the web root:
+#      sudo adduser --disabled-password deploy
+#      sudo chown -R deploy:www-data /var/www/raulalderete.com
+# 2. On your Mac, make a key used only for this:
+#      ssh-keygen -t ed25519 -f ~/.ssh/raulalderete_deploy -N "" -C "github-actions-deploy"
+# 3. Put the PUBLIC key in /home/deploy/.ssh/authorized_keys on the server, locked to rsync
+#    into the web root (rrsync ships with rsync; path may be /usr/bin/rrsync):
+#      command="/usr/bin/rrsync /var/www/raulalderete.com",restrict ssh-ed25519 AAAA... github-actions-deploy
+# 4. Get the server's host key so the workflow can verify it (no blind trust):
+#      ssh-keyscan -p 22 your.server.host
+# 5. In GitHub: repo > Settings > Secrets and variables > Actions > New repository secret:
+#      DEPLOY_SSH_KEY      contents of ~/.ssh/raulalderete_deploy (private key)
+#      DEPLOY_KNOWN_HOSTS  output of step 4
+#      DEPLOY_HOST         server hostname or IP
+#      DEPLOY_USER         deploy
+#      DEPLOY_PORT         SSH port (22 if unchanged)
+#      DEPLOY_PATH         ./   (rrsync already locks the key to the web root)
+
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out site
+        uses: actions/checkout@v4
+
+      - name: Set up SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Sync files to server
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          PORT: ${{ secrets.DEPLOY_PORT }}
+          DEST: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          rsync -rlptz --delete --delay-updates \
+            --exclude '.git/' --exclude '.github/' --exclude '.DS_Store' \
+            -e "ssh -i ~/.ssh/deploy_key -p ${PORT:-22} -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes" \
+            ./ "${USER}@${HOST}:${DEST}"
+
+      - name: Remove key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
