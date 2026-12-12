@@ -120,12 +120,13 @@ p { margin: 0; }
 .summary .prompt b { color: #ffb36b; font-weight: 400; }
 
 /* main two columns */
-.cols .wrap { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 24px; align-items: start; padding-block: 12px 24px; }
+.cols .wrap { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 24px; align-items: stretch; padding-block: 12px 24px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; scroll-margin-top: 70px; }
 .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
 .panel-head h2 { font-size: 24px; }
 .panel-head h2 small { display: block; font: 600 12px/1 var(--f-mono); color: var(--signal); margin-bottom: 6px; letter-spacing: .05em; }
 .stack { display: flex; flex-direction: column; gap: 24px; }
+.cols #experience, .cols #skills { flex: 1 1 auto; }
 
 /* experience */
 .filters { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -208,6 +209,15 @@ p { margin: 0; }
 .gcard[hidden] { display: none; }
 .fineprint { font-size: 12.5px; color: var(--muted); margin-top: 14px; }
 
+/* value */
+.value .wrap { padding-block: 12px 12px; }
+.value-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.value-card { background: var(--surface); padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+.value-card i { font: 600 12px/1 var(--f-mono); font-style: normal; color: var(--signal); letter-spacing: .05em; }
+.value-card strong { font: 700 17px/1.25 var(--f-display); }
+.value-card span { font-size: 14px; line-height: 1.55; color: var(--muted); }
+.value-close { margin: 16px 0 0; font-size: 15px; line-height: 1.55; }
+
 /* achievements */
 .ach .wrap { padding-block: 12px 24px; }
 .ach .panel { scroll-margin-top: 70px; }
@@ -270,12 +280,12 @@ footer .wrap { padding-block: 18px 80px; font: 400 12px/1.5 var(--f-mono); color
 @media (max-width: 900px) {
   .profile .wrap, .cols .wrap, .contact .panel { grid-template-columns: 1fr; }
   .profile .wrap { padding-block: 28px 20px; gap: 22px; }
-  .ach-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ach-grid, .value-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .summary { min-height: 260px; padding: 22px; }
 }
 @media (max-width: 520px) {
   .brand { display: none; }
-  .ach-grid { grid-template-columns: 1fr; }
+  .ach-grid, .value-grid { grid-template-columns: 1fr; }
   .panel { padding: 18px; }
 }
 </style>
@@ -286,6 +296,7 @@ footer .wrap { padding-block: 18px 80px; font: 400 12px/1.5 var(--f-mono); color
   <div class="wrap">
     <a class="brand" href="#top">raul<span>@</span>alderete</a>
     <nav class="nav" aria-label="Sections">
+      <a href="#value">why me</a>
       <a href="#experience">experience</a>
       <a href="#talks">talks</a>
       <a href="#education">education</a>
@@ -321,9 +332,19 @@ footer .wrap { padding-block: 18px 80px; font: 400 12px/1.5 var(--f-mono); color
       <div class="summary" aria-labelledby="sumLabel">
         <pre class="codebg" aria-hidden="true"><div class="roll" id="codeRoll"></div></pre>
         <span class="label" id="sumLabel">Summary</span>
-        <p id="summary">I built my first computer inside a shoebox in Holguín, Cuba, at fifteen. Since then I've spent 10+ years building, hardening and fixing the servers, networks and Linux systems underneath everything else: from a CentOS cluster and a full Fortinet migration to a GPU server running a self-hosted LLM. I co-founded CS-Academy and taught Linux and ethical hacking there from 2019 to 2022.</p>
+        <p id="summary">I built my first computer inside a shoebox in Holguín, Cuba, at fifteen. Since then I've gone from troubleshooting hardware to IT and security, starting on offense and turning that into defense. Today I triage and investigate alerts, hunt threats, and respond to incidents end to end, from containment to root cause. My home SOC runs Wazuh, Sysmon, DFIR-IRIS and Shuffle SOAR, with detections I wrote and open-sourced.</p>
         <div class="prompt">$ <b>press</b> the terminal button, bottom right, to explore interactively</div>
       </div>
+    </div>
+  </section>
+
+  <section class="value">
+    <div class="wrap">
+      <article class="panel" id="value">
+        <div class="panel-head"><h2><small>cat why-hire-me.md</small>What I bring to the table</h2></div>
+        <div class="value-grid" id="valueGrid"></div>
+        <p class="value-close" id="valueClose"></p>
+      </article>
     </div>
   </section>
 
@@ -448,8 +469,19 @@ footer .wrap { padding-block: 18px 80px; font: 400 12px/1.5 var(--f-mono); color
    ================================================================== */
 const RESUME = {
   photo: "images/raul.jpg",   // e.g. "images/raul.jpg"
+  value: {
+    points: [
+      { tag: "01", title: "An attacker's mindset on defense", text: "I started on the offensive side: web and IoT pentests, and OS and kernel vulnerabilities I found and reported through HackerOne as a Parrot Security team member. I know what an attack looks like because I've run them, so I know what to look for." },
+      { tag: "02", title: "Real incident response, not just theory", text: "I've taken compromised client systems from first alert to clean: malware analysis, forensics on logs, network traffic and host artifacts, root cause, scope, then cleanup and hardening." },
+      { tag: "03", title: "SOC skills I built and tested myself", text: "My home SOC runs Wazuh, Sysmon rolled out by Group Policy, DFIR-IRIS and Shuffle SOAR, with detections I wrote and open-sourced. In testing, an attack blocked at the IPS became a SIEM alert, an IRIS case and a phone alert within about a minute." },
+      { tag: "04", title: "I understand what I'm protecting", text: "10+ years of hands-on Linux, Windows and Active Directory, networks, firewalls and virtualization, from building and migrating network infrastructure to running servers in production. I can read an alert and know what the system behind it actually does." },
+      { tag: "05", title: "I document, teach and explain", text: "I wrote every SOP and runbook at CS-Academy, produced 150+ technical videos and gave 10+ talks. That means clear incident reports, handoffs your team can follow, and findings non-technical people understand." },
+      { tag: "06", title: "Calm under pressure, and bilingual", text: "I lead 4 team leads and 25 associates at a busy Supercenter, and as an Asset Protection first responder I preserved evidence and worked cases to closure with police. I'm fully bilingual, so I can lead teams, run incident calls and write reports in English or Spanish, and support Spanish-speaking users and clients directly." }
+    ],
+    close: "CompTIA CySA+, SecAI+ and Security+ certified, and I never stop building: my lab is where I learn every new tool before I need it on the job. Give me an alert queue and I'll make it quieter, faster and better documented."
+  },
   experience: [
-    { title: "Retail Manager (Stocking 2 Coach, GM Coach)", org: "Walmart", dates: "Dec 2024 to present", place: "Milpitas, CA", focus: ["Leadership"],
+    { title: "Retail Manager (ASM)", org: "Walmart", dates: "Dec 2024 to present", place: "Milpitas, CA", focus: ["Leadership"],
       points: ["Manage General Merchandise sales floor operations, leading 4 team leads and 25 associates, with oversight of 300+ associates at a high-volume Supercenter.",
                "Hire, train and develop associates.",
                "Assign and unassign company mobile devices to associates through the device management system, keeping the device inventory and accountability records accurate.",
@@ -475,7 +507,8 @@ const RESUME = {
                "Listed as a legacy contributor on the official Parrot Security website."] },
     { title: "Co-founder, Infrastructure Lead & Instructor", org: "CS-Academy", dates: "Aug 2019 to Dec 2022", place: "Remote", focus: ["Systems", "Security", "Leadership"],
       points: ["Co-founded a non-profit online academy teaching Linux, system administration and ethical hacking to Spanish-speaking students worldwide; taught LPI certification courses as a Linux Professional Institute Approved Training Partner and hosted 10+ webinars.",
-               "Designed, built, secured and managed the academy's infrastructure (email and file servers, Moodle, website) for 500+ active users; wrote all SOPs, runbooks and documentation.",
+               "Designed, built, secured and managed the academy's infrastructure (email and file servers, Moodle, website) for 500+ active users.",
+               "Wrote all SOPs, runbooks and documentation.",
                "Developed 150+ hands-on technical videos; led security audits for organizations and documented findings and remediation."] },
     { title: "Freelance Systems & Security Consultant", org: "Guru.com and direct clients", dates: "2017 to 2019", place: "Remote", focus: ["Security", "Systems"],
       points: ["Responded to compromised client systems end to end: malware detection and analysis, and forensic analysis of logs, network traffic and host artifacts to find root cause and scope, followed by cleanup and hardening.",
@@ -516,10 +549,10 @@ const RESUME = {
     { name: "Business Analysis & Process Management", cat: "Other", issuer: "Coursera Project Network", date: "Feb 2025", id: "XT0VR9VJ8893", image: "images/certs/coursera-business-analysis.jpg" }
   ],
   certs: [
-    { name: "CompTIA CySA+", short: "CySA+", issuer: "CompTIA", year: "Nov 2026", status: "earned", image: "images/certs/comptia-cysa-plus.webp", verify: "" },
+    { name: "CompTIA CySA+", short: "CySA+", issuer: "CompTIA", year: "Nov 2026", status: "earned", note: "CS0-004 exam. Valid through Nov 2029.", image: "images/certs/comptia-cysa-plus.webp", certImg: "images/certs/comptia-cysa-plus-cert.jpg", code: "d7d391d768f840579ded617d7c755c0f", verify: "https://verify.comptia.org" },
+    { name: "CompTIA SecAI+", short: "SecAI+", issuer: "CompTIA", year: "Dec 2026", status: "earned", note: "CY0-001 exam. Valid through Dec 2029.", image: "images/certs/comptia-secai-plus.png", certImg: "images/certs/comptia-secai-plus-cert.jpg", code: "18f732723d2c408baf5b2133337c2000", verify: "https://verify.comptia.org" },
     { name: "CompTIA Security+", short: "Security+", issuer: "CompTIA", year: "Nov 2026", status: "earned", note: "SY0-701 exam. Valid through Nov 2029.", image: "images/certs/comptia-security-plus.svg", certImg: "images/certs/comptia-security-plus-cert.jpg", code: "b9382f7936e74107962d4b8bde85c0c6", verify: "https://verify.comptia.org" },
     { name: "CompTIA Tech+", short: "Tech+", issuer: "CompTIA", year: "Oct 2026", status: "earned", image: "images/certs/comptia-tech-plus.svg", certImg: "images/certs/comptia-tech-plus-cert.jpg", code: "229e81d2f14246f9a210a0aa87ddec24", verify: "https://verify.comptia.org" },
-    { name: "CompTIA AI Prompting", short: "AI Prompting", issuer: "CompTIA", year: "Oct 2026", status: "earned", id: "6-2C6-27JMCT", image: "images/certs/comptia-ai-prompting.jpg", verify: "" },
     { name: "Cybersecurity Awareness Professional Certification (CAPC)", short: "CAPC", issuer: "CertiProf", year: "valid until Oct 2027", status: "earned", id: "7a3125ee", image: "images/certs/certiprof-capc.jpg", verify: "" }
   ],
   projects: [
@@ -547,9 +580,10 @@ const RESUME = {
   ],
   skills: [
     { area: "Linux & systems", items: ["Ubuntu", "Red Hat", "CentOS", "Rocky", "Fedora", "Debian", "Arch", "Windows Server"] },
-    { area: "Security", items: ["Web & IoT pentesting", "Hardening", "Firewalls", "IDS/IPS", "Malware analysis", "Forensics", "Password auditing"] },
+    { area: "Security", items: ["Web & IoT pentesting", "Hardening", "Firewalls", "IDS/IPS", "Malware analysis", "Forensics", "IAM", "MFA"] },
     { area: "Networking", items: ["TCP/IP", "DNS", "DHCP", "VPN", "Fortinet", "Palo Alto", "MikroTik", "Ubiquiti", "Fiber"] },
-    { area: "Virtualization & cloud", items: ["Proxmox", "VMware", "Docker", "Kubernetes (familiar)", "AWS", "GCP"] },
+    { area: "Virtualization & cloud", items: ["Proxmox", "VMware", "Docker", "Kubernetes", "AWS", "GCP"] },
+    { area: "AI & LLMs", items: ["LLM security", "Prompt injection testing", "Local LLMs (Ollama)", "AI-assisted triage", "Prompt engineering"] },
     { area: "Hardware & GPU", items: ["Server bring-up", "Component repair", "BIOS & firmware", "NVIDIA / CUDA"] },
     { area: "Scripting", items: ["Bash", "Python", "PowerShell"] }
   ],
@@ -655,6 +689,8 @@ $("#projList").innerHTML = RESUME.projects.map((p, i) => `
   <button class="thumbrow" type="button" data-kind="proj" data-i="${i}">${thumb(p, p.glyph)}
     <span><b>${esc(p.name)}${p.lang ? `<span class="lang">${esc(p.lang)}</span>` : ""}</b><span>${esc(p.sub)}</span></span></button>`).join("");
 $("#skillList").innerHTML = RESUME.skills.map(s => `<div class="skillgrp"><span class="label">${esc(s.area)}</span><div class="tags">${s.items.map(n => `<span class="tag">${esc(n)}</span>`).join("")}</div></div>`).join("");
+$("#valueGrid").innerHTML = RESUME.value.points.map(v => `<div class="value-card"><i>${esc(v.tag)}</i><strong>${esc(v.title)}</strong><span>${esc(v.text)}</span></div>`).join("");
+$("#valueClose").textContent = RESUME.value.close;
 $("#achGrid").innerHTML = RESUME.achievements.map(a => `<div class="ach-tile"><b>${esc(a.big)}</b><strong>${a.link ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.title)} ↗</a>` : esc(a.title)}</strong><span>${esc(a.text)}</span></div>`).join("");
 $("#contactLinks").innerHTML = RESUME.contact.map((c, i) => `
   <div class="linkrow"><span><span class="label">${esc(c.label)}</span><br>${esc(c.value)}</span>
